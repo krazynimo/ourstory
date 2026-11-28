@@ -407,10 +407,10 @@
               <span class="step-date">${esc(s.date)}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
             </article>`).join("")}</div>
         </div></section>` : ""}
-      ${shots.length ? `<section class="wrap" id="wedding"><h2 class="h-sec">${esc(w.title || "The wedding")}</h2>
+      ${wn ? `<section class="wrap" id="wedding"><h2 class="h-sec">${esc(w.title || "The wedding")}</h2>
         ${w.intro ? `<p class="lede" data-rv>${esc(w.intro)}</p>` : ""}
         ${w.date || w.place ? `<p class="wed-meta" data-rv>${esc([w.date, w.place].filter(Boolean).join("  /  "))}</p>` : ""}
-        <div class="wall" id="wall">${shots.map((p, k) => `<button class="shot" type="button" data-k="${k}" data-cur="View" aria-label="Open photo ${k + 1}">${encImg(p.photo, p.caption, true)}</button>`).join("")}</div></section>` : ""}
+        <div class="wall" id="wall">${shots.slice(0, wn).map((p, k) => `<button class="shot" type="button" data-k="${k}" data-cur="View" aria-label="Open photo ${k + 1}">${encImg(p.photo, p.caption, true)}</button>`).join("")}</div></section>` : ""}
       ${ys.length ? `<section class="wrap" id="years"><h2 class="h-sec">${esc(c.yearsTitle || "Year by year")}</h2>
         ${c.yearsIntro ? `<p class="lede" data-rv>${esc(c.yearsIntro)}</p>` : ""}
         ${ys.map((y) => `<div class="yr">
@@ -477,6 +477,10 @@
   }
   gate.addEventListener("submit", (e) => { e.preventDefault(); const pw = $("#pw").value; if (pw) unlock(pw, false); });
   try { const saved = sessionStorage.getItem(KEY); if (saved) unlock(saved, true); } catch (e) {}
+
+  /* ---- locked photos are view-only: no save menu, no long-press save, no dragging out ---- */
+  ["contextmenu", "dragstart", "selectstart"].forEach((ev) => document.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest("#vault, #lightbox")) e.preventDefault(); }, { capture: true }));
+  document.addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && /^[sp]$/i.test(e.key) && !vault.hidden) e.preventDefault(); });
 
   /* =============================== lightbox =============================== */
   const lb = $("#lightbox"), lbImg = $("#lbImg"), lbCap = $("#lbCap"), lbCount = $("#lbCount");
