@@ -84,7 +84,7 @@
   if (stills.length) {
     $("#strip").innerHTML = `
       <div class="st-intro"><h2 class="h-sec">Stills</h2><p class="lede">${esc(S.stillsLede || "")}</p><span class="st-hint">${fine ? "Keep scrolling" : "Swipe"}</span></div>
-      ${stills.map((src, k) => `<figure class="frame"><div class="mask"><img src="${esc(safeUrl(src))}" alt="Photo ${k + 1}" loading="lazy"></div><figcaption>${pad(k + 1)}A</figcaption></figure>`).join("")}
+      ${stills.map((src, k) => `<figure class="frame"><div class="mask"><img src="${esc(safeUrl(src))}" alt="Photo ${k + 1}" decoding="async"></div><figcaption>${pad(k + 1)}A</figcaption></figure>`).join("")}
       <div class="st-end">The rest is in <a href="#film">the feature</a>.</div>`;
   } else $("#stills").hidden = true;
 
@@ -249,6 +249,11 @@
       return () => { sec.classList.remove("hscroll"); hTween = null; G.set(track, { clearProps: "all" }); };
     });
   }
+  // the reel's length depends on every still's width, so measure again as each one finishes loading
+  let reelT = 0;
+  const remeasure = () => { clearTimeout(reelT); reelT = setTimeout(() => ST.refresh(), 120); };
+  $$("#strip img").forEach((im) => { if (!im.complete) im.addEventListener("load", remeasure, { once: true }); });
+  addEventListener("load", remeasure);
 
   /* =============================== page choreography =============================== */
   function initPage() {

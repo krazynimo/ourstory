@@ -29,7 +29,7 @@ window.SITE = {
     {
       name: "Nidhil",
       line: "Turning everyday moments into gold. Travel, life, stories.",
-      photo: "assets/photos/nidhil.jpg"
+      photo: "assets/photos/nidhil-2026.jpg"
     },
     {
       name: "Meenu",
