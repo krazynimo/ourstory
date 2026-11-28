@@ -20,7 +20,9 @@ window.SITE = {
   place: "Kayamkulam, Kerala",
 
   // Full-width photo behind the names (landscape, about 2400px wide)
-  hero: "assets/photos/hero.jpg",
+  hero: "assets/photos/hero-2026.jpg",
+  // Which part of the hero photo to keep in view on narrow screens (0 = left edge, 1 = right edge)
+  heroFocus: 0.655,
 
   // The two of you
   people: [
@@ -50,18 +52,20 @@ window.SITE = {
   ],
 
   // The moving film strip. These photos are PUBLIC. Add as many as you like.
-  stillsLede: "A few frames anyone can see. The rest is behind the ticket further down.",
+  stillsLede: "Frames from our save-the-date shoot. The rest is behind the ticket further down.",
   stills: [
-    "assets/photos/still-1.jpg",
-    "assets/photos/still-2.jpg",
-    "assets/photos/still-3.jpg",
-    "assets/photos/still-4.jpg",
-    "assets/photos/still-5.jpg",
-    "assets/photos/still-6.jpg",
-    "assets/photos/still-7.jpg",
-    "assets/photos/still-8.jpg",
-    "assets/photos/still-9.jpg",
-    "assets/photos/still-10.jpg"
+    "assets/photos/frame-01.jpg",
+    "assets/photos/frame-02.jpg",
+    "assets/photos/frame-03.jpg",
+    "assets/photos/frame-04.jpg",
+    "assets/photos/frame-05.jpg",
+    "assets/photos/frame-06.jpg",
+    "assets/photos/frame-07.jpg",
+    "assets/photos/frame-08.jpg",
+    "assets/photos/frame-09.jpg",
+    "assets/photos/frame-10.jpg",
+    "assets/photos/frame-11.jpg",
+    "assets/photos/frame-12.jpg"
   ],
 
   // Your films. These are PUBLIC and play inside the page.

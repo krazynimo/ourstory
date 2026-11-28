@@ -34,7 +34,7 @@
   $("#navMark").textContent = `${(names[0] || "")[0] || ""} & ${(names[1] || "")[0] || ""}`;
   $("#ticketName").textContent = `${names[0]} & ${names[1]}: the full story`;
   $("#ldCap").textContent = `${names[0]} & ${names[1]}`;
-  if (S.hero) $("#heroPhoto").style.backgroundImage = `url("${safeUrl(S.hero)}")`;
+  if (S.hero) $("#heroPhoto").style.backgroundImage = `url("${safeUrl(S.hero)}")`; if (S.hero) $("#heroPhoto").style.backgroundPosition = `${(S.heroFocus ?? 0.74) * 100}% 50%`;
   const word = (w, cls) => `<span class="word ${cls}" aria-hidden="true">${[...w].map((c) => `<span class="ch">${esc(c)}</span>`).join("")}</span>`;
   const title = $("#heroTitle");
   title.setAttribute("aria-label", `${names[0]} and ${names[1]}`);
