@@ -29,14 +29,7 @@ window.SITE = {
     {
       name: "Nidhil",
       line: "Turning everyday moments into gold. Travel, life, stories.",
-      photo: "assets/photos/nidhil.jpg",
-      instagram: { handle: "@thenimoverse", url: "https://www.instagram.com/thenimoverse/" },
-      // Favourite posts: a picture and the link to the post
-      posts: [
-        { img: "assets/photos/n-post-1.jpg", url: "https://www.instagram.com/p/CTQExaiB1CK/" },
-        { img: "assets/photos/n-post-2.jpg", url: "https://www.instagram.com/p/Bmp8AO3gPrh/" },
-        { img: "assets/photos/n-post-3.jpg", url: "https://www.instagram.com/p/CTPBhQtlCod/" }
-      ]
+      photo: "assets/photos/nidhil.jpg"
     },
     {
       name: "Meenu",

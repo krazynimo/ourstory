@@ -368,3 +368,21 @@ img[data-enc].ready { opacity: 1; }
   .lb-nav { font-size: 2.2rem; padding: 6px; }
   .reel-play { width: 64px; height: 64px; margin: -32px; }
 }
+
+/* ---------- year by year ---------- */
+#years { margin-top: clamp(80px, 12vw, 170px); }
+.yr { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: clamp(24px, 4vw, 64px); margin-top: clamp(56px, 9vw, 130px); align-items: start; }
+.yr-head { position: sticky; top: 14vh; }
+.yr-num { display: block; font: italic 400 clamp(4.4rem, 9vw, 8.6rem)/.86 var(--display); color: transparent; -webkit-text-stroke: 1px var(--gold); letter-spacing: -.02em; }
+.yr-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.yr-note { margin: 1.1rem 0 0; color: var(--mute); line-height: 1.6; max-width: 30ch; }
+.yr-count { display: inline-block; margin-top: 1rem; font: 500 .74rem/1 var(--bill); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); opacity: .8; }
+.yr-grid { display: flex; flex-wrap: wrap; gap: clamp(6px, 1vw, 12px); }
+.yr-grid::after { content: ""; flex: 999 1 0; }
+.yr-shot { flex: calc(var(--r) * 100) 1 calc(var(--r) * clamp(150px, 17vw, 250px)); }
+.yr-shot img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 800px) {
+  .yr { grid-template-columns: 1fr; gap: 18px; }
+  .yr-head { position: static; }
+  .yr-shot { flex-basis: calc(var(--r) * 120px); }
+}

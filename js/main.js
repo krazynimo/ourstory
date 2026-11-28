@@ -388,7 +388,9 @@
 
   function renderVault(c) {
     const j = c.journey || [], w = c.wedding || {}, hl = c.highlights || [];
-    shots = w.photos || [];
+    const ys = c.years || [], wn = (w.photos || []).length;
+    shots = (w.photos || []).concat(...ys.map((y) => (y.photos || []).map((p) => ({ ...p, caption: p.caption || y.year }))));
+    let yk = wn;
     vault.innerHTML = `
       ${j.length ? `<section class="wrap" id="journey"><h2 class="h-sec">Our journey</h2>
         <div class="jr">
@@ -404,6 +406,13 @@
         ${w.intro ? `<p class="lede" data-rv>${esc(w.intro)}</p>` : ""}
         ${w.date || w.place ? `<p class="wed-meta" data-rv>${esc([w.date, w.place].filter(Boolean).join("  /  "))}</p>` : ""}
         <div class="wall" id="wall">${shots.map((p, k) => `<button class="shot" type="button" data-k="${k}" data-cur="View" aria-label="Open photo ${k + 1}">${encImg(p.photo, p.caption, true)}</button>`).join("")}</div></section>` : ""}
+      ${ys.length ? `<section class="wrap" id="years"><h2 class="h-sec">${esc(c.yearsTitle || "Year by year")}</h2>
+        ${c.yearsIntro ? `<p class="lede" data-rv>${esc(c.yearsIntro)}</p>` : ""}
+        ${ys.map((y) => `<div class="yr">
+          <div class="yr-head"><span class="yr-num" aria-hidden="true">${esc(y.year)}</span><h3 class="yr-title">${esc(y.year)}</h3>${y.note ? `<p class="yr-note">${esc(y.note)}</p>` : ""}<span class="yr-count">${pad((y.photos || []).length)} frames</span></div>
+          <div class="yr-grid">${(y.photos || []).map((p) => { const k = yk++, r = p.photo && p.photo.w && p.photo.h ? p.photo.w / p.photo.h : 1;
+            return `<button class="shot yr-shot" type="button" data-k="${k}" data-cur="View" style="--r:${r.toFixed(3)}" aria-label="Open photo from ${esc(y.year)}">${encImg(p.photo, p.caption || y.year, true)}</button>`; }).join("")}</div>
+        </div>`).join("")}</section>` : ""}
       ${hl.length ? `<section class="wrap" id="highlights"><h2 class="h-sec">Highlights</h2>
         <div class="reels">${hl.map((r, k) => { const yt = ytId(r.url); const inner = `<div class="reel-pic mask">${encImg(r.thumb, "")}<span class="reel-play"></span><div class="reel-meta"><h3>${esc(r.title)}</h3><span>${esc(r.note)}</span></div></div>`;
           return yt ? `<button class="reel" type="button" data-v="${k}" data-cur="Play">${inner}</button>` : `<a class="reel" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener" data-cur="Open">${inner}</a>`; }).join("")}</div></section>` : ""}
@@ -430,6 +439,7 @@
     };
     steps.forEach((s, i) => ST.create({ trigger: s, start: "top 52%", end: "bottom 52%", onToggle: (t) => t.isActive && innerWidth > 900 && show(i) }));
     $$(".shot", vault).forEach((b) => G.from(b, { opacity: 0, y: 70, duration: 1.3, scrollTrigger: { trigger: b, start: "top 96%" } }));
+    $$(".yr", vault).forEach((y) => { const n = $(".yr-num", y); if (n) G.fromTo(n, { yPercent: 18, opacity: 0 }, { yPercent: -10, opacity: 1, ease: "none", scrollTrigger: { trigger: y, start: "top 90%", end: "bottom 20%", scrub: 0.8 } }); });
     ST.refresh();
   }
   addEventListener("resize", () => { const before = wallCols; layoutWall(); if (before !== wallCols && motion) ST.refresh(); });
