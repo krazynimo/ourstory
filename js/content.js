@@ -18,7 +18,7 @@ window.SITE = {
 
   // Until this moment only the opening page shows; the rest opens by itself.
   // Add ?preview to the address to see everything early. Set to "" to switch off.
-  revealAt: "2026-11-29T12:00:00+05:30",
+  revealAt: "2026-11-29T00:00:00+05:30",
 
   // Shown under the date as you scroll past the opening, and in the moving band
   place: "Kayamkulam, Kerala",
