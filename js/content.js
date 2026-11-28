@@ -28,12 +28,10 @@ window.SITE = {
   people: [
     {
       name: "Nidhil",
-      line: "Turning everyday moments into gold. Travel, life, stories.",
       photo: "assets/photos/nidhil-2026.jpg"
     },
     {
       name: "Meenu",
-      line: "Saree, travel, vibes.",
       photo: "assets/photos/meenu.jpg",
       instagram: { handle: "@its.simplymeenu", url: "https://www.instagram.com/its.simplymeenu/" },
       posts: [

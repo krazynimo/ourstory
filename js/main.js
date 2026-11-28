@@ -73,7 +73,7 @@
       <div class="lead-txt">
         <span class="lead-role" data-rv>${k === 0 ? "The groom" : "The bride"}</span>
         <h3 class="lead-name" data-rv>${esc(p.name)}</h3>
-        <p class="lead-line" data-rv>${esc(p.line)}</p>
+        ${p.line ? `<p class="lead-line" data-rv>${esc(p.line)}</p>` : ""}
         ${p.instagram ? `<a class="ig" data-rv data-mag href="${esc(safeUrl(p.instagram.url))}" target="_blank" rel="noopener">${IG}<span>${esc(p.instagram.handle)}</span></a>` : ""}
         ${p.posts && p.posts.length ? `<div class="posts" data-rv>${p.posts.map((o, n) => `<a href="${esc(safeUrl(o.url))}" target="_blank" rel="noopener" data-cur="Open" aria-label="${esc(p.name)} on Instagram, post ${n + 1}"><img src="${esc(safeUrl(o.img))}" alt="" loading="lazy"></a>`).join("")}</div>` : ""}
       </div>
