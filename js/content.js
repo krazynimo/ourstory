@@ -16,6 +16,10 @@ window.SITE = {
   // Set to "" to hide the counter.
   weddingDate: "2021-11-29",
 
+  // Until this moment only the opening page shows; the rest opens by itself.
+  // Add ?preview to the address to see everything early. Set to "" to switch off.
+  revealAt: "2026-11-29T12:00:00+05:30",
+
   // Shown under the date as you scroll past the opening, and in the moving band
   place: "Kayamkulam, Kerala",
 

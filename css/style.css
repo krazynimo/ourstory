@@ -392,3 +392,8 @@ img[data-enc].ready { opacity: 1; }
 .vault, .lightbox { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .vault .lb-guard, .lightbox .lb-guard { position: absolute; inset: 0; }
 @media print { .vault, .lightbox { display: none !important; } }
+
+/* ---------- surprise: only the opening page until the reveal ---------- */
+html.teaser, html.teaser body { overflow: hidden !important; height: 100%; overscroll-behavior: none; }
+html.teaser body > *:not(.hero):not(.pin-spacer):not(.loader):not(.cursor):not(.grain):not(.nav):not(script) { display: none !important; }
+html.teaser .nav-links, html.teaser .scroll-cue, html.teaser .chapters, html.teaser .since { display: none !important; }

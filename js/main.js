@@ -9,6 +9,24 @@
   const G = window.gsap, ST = window.ScrollTrigger;
   const motion = !!(G && ST);
   root.classList.add(motion ? "motion" : "static");
+
+  /* ---- surprise: only the opening page until revealAt (time taken from the server, not the phone) ---- */
+  const REVEAL = Date.parse(S.revealAt || ""), PREVIEW = /[?&]preview\b/.test(location.search);
+  let clockOff = 0; try { clockOff = +sessionStorage.getItem("clock-off") || 0; } catch (e) {}
+  const teaseNow = () => !PREVIEW && !isNaN(REVEAL) && Date.now() + clockOff < REVEAL;
+  if (teaseNow()) root.classList.add("teaser");
+  const checkReveal = () => {
+    const t = teaseNow(), on = root.classList.contains("teaser");
+    if (t && !on) { root.classList.add("teaser"); try { if (lenis) lenis.stop(); } catch (e) {} scrollTo(0, 0); }
+    else if (!t && on) location.reload();
+  };
+  if (!isNaN(REVEAL) && !PREVIEW) {
+    fetch(location.pathname + "?t=" + Date.now(), { method: "HEAD", cache: "no-store" }).then((r) => {
+      const d = Date.parse(r.headers.get("Date") || "");
+      if (!isNaN(d)) { clockOff = d - Date.now(); try { sessionStorage.setItem("clock-off", String(clockOff)); } catch (e) {} checkReveal(); }
+    }).catch(() => {});
+    setInterval(checkReveal, 10000);
+  }
   if (motion) { G.registerPlugin(ST); ST.config({ ignoreMobileResize: true }); G.defaults({ ease: "expo.out", duration: 1.2 }); }
 
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -342,7 +360,7 @@
     G.set(".title .amp", { opacity: 0, scale: 0.5 });
     G.set(".hero-pre, .tagline, .timecode, .scroll-cue, #nav, #chapters", { opacity: 0 });
     G.set(".rule", { scaleX: 0 });
-    const intro = G.timeline({ onComplete: () => { loader.remove(); if (lenis) lenis.start(); ST.refresh(); } });
+    const intro = G.timeline({ onComplete: () => { loader.remove(); if (lenis && !root.classList.contains("teaser")) lenis.start(); ST.refresh(); } });
     intro.to("#ldCore", { scale: 0.7, opacity: 0, duration: 0.5, ease: "power3.in" })
       .to(".ld-top", { yPercent: -101, duration: 1.5, ease: "expo.inOut" }, "-=0.05")
       .to(".ld-bot", { yPercent: 101, duration: 1.5, ease: "expo.inOut" }, "<")
