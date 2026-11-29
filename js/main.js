@@ -387,9 +387,10 @@
     return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(meta.salt), iterations: meta.iterations, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
   }
   async function open(k, file) {
-    const r = await fetch("locked/" + file); if (!r.ok) throw new Error("missing");
-    const buf = new Uint8Array(await r.arrayBuffer());
-    return crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, k, buf.slice(12));
+    const get = async (mode) => { const r = await fetch("locked/" + file, { cache: mode }); if (!r.ok) throw new Error("missing"); return new Uint8Array(await r.arrayBuffer()); };
+    const dec = (buf) => crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, k, buf.slice(12));
+    try { return await dec(await get("default")); }
+    catch (e) { return dec(await get("reload")); }   // a stale cached copy: download it fresh once
   }
   const urls = new Map();
   const picUrl = (pic) => { if (!urls.has(pic.f)) urls.set(pic.f, open(key, pic.f).then((b) => URL.createObjectURL(new Blob([b], { type: pic.t })))); return urls.get(pic.f); };

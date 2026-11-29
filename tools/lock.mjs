@@ -34,6 +34,7 @@ if (!pw) {
 if (!pw || pw.length < 8) { console.error("Use a password of at least 8 characters (a short phrase is best)."); process.exit(1); }
 
 const salt = randomBytes(16);
+const RUN = randomBytes(4).toString("hex");   // fresh file names every lock, so no browser can mix old and new files
 const key = pbkdf2Sync(pw, salt, ITER, 32, "sha256");
 const seal = (buf) => {
   const iv = randomBytes(12), c = createCipheriv("aes-256-gcm", key, iv);
@@ -78,7 +79,7 @@ const walk = (v) => {
       if (PHOTO_KEYS.has(k) && typeof val === "string") {
         const p = resolve(SRC, val), ext = extname(p).toLowerCase();
         if (!p.startsWith(SRC + sep) || !existsSync(p) || !TYPES[ext]) { missing.push(val); o[k] = null; continue; }
-        const buf = readFileSync(p), f = String(++n).padStart(3, "0") + ".enc";
+        const buf = readFileSync(p), f = RUN + "-" + String(++n).padStart(3, "0") + ".enc";
         writeFileSync(join(OUT, f), seal(buf)); bytes += buf.length;
         o[k] = { f, t: TYPES[ext], ...dims(buf, ext) };
       } else o[k] = walk(val);
@@ -88,8 +89,8 @@ const walk = (v) => {
   return v;
 };
 const sealed = walk(content);
-writeFileSync(join(OUT, "content.enc"), seal(Buffer.from(JSON.stringify(sealed))));
-writeFileSync(join(OUT, "meta.json"), JSON.stringify({ v: 1, salt: salt.toString("base64"), iterations: ITER, content: "content.enc" }));
+writeFileSync(join(OUT, RUN + "-content.enc"), seal(Buffer.from(JSON.stringify(sealed))));
+writeFileSync(join(OUT, "meta.json"), JSON.stringify({ v: 1, salt: salt.toString("base64"), iterations: ITER, content: RUN + "-content.enc" }));
 
 console.log(`Locked ${n} photos (${(bytes / 1048576).toFixed(1)} MB) into locked/.`);
 if (missing.length) console.log("Not found, skipped:\n  " + missing.join("\n  "));
