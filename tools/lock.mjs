@@ -15,7 +15,7 @@ import { dirname, join, extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SRC = join(ROOT, "private"), OUT = join(ROOT, "locked");
+const SRC = resolve(ROOT, process.env.LOCK_SRC || "private"), OUT = resolve(ROOT, process.env.LOCK_OUT || "locked");   // tv: LOCK_SRC=tv/private LOCK_OUT=tv/locked
 const ITER = 310000;
 const TYPES = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif", ".avif": "image/avif", ".svg": "image/svg+xml" };
 const PHOTO_KEYS = new Set(["photo", "thumb"]);

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<title>Nidhil &amp; Meenu · TV</title>
+<style>
+@font-face { font-family: "Bodoni Moda"; font-style: italic; font-weight: 400 900; src: url("../assets/fonts/bodoni-moda-latin-opsz-italic.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 400; src: url("../assets/fonts/barlow-condensed-latin-400-normal.woff2") format("woff2"); }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; color: #efe6d4; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body { font-family: "Barlow Condensed", system-ui, sans-serif; }
+
+/* two stacked slides that crossfade */
+.slide { position: fixed; inset: 0; opacity: 0; transition: opacity 2.2s ease-in-out; will-change: opacity; }
+.slide.on { opacity: 1; }
+.slide .bg { position: absolute; inset: -6%; background-size: cover; background-position: center; filter: blur(46px) brightness(.38) saturate(1.1); }
+.slide .row { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 2.2vw; padding: 0 4vw; }
+.slide .pic { height: 100%; overflow: hidden; position: relative; flex: 0 1 auto; }
+.slide.full .pic { width: 100%; }
+.slide.pair .pic, .slide.single .pic { height: 88vh; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+.slide img { display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: var(--ox, 50%) var(--oy, 50%); will-change: transform; pointer-events: none; }
+.slide.pair img, .slide.single img { object-fit: contain; }
+.slide.zoom img { animation: kb var(--dur, 11s) linear forwards; }
+@keyframes kb { from { transform: scale(var(--s0, 1)); } to { transform: scale(var(--s1, 1.09)); } }
+
+/* soft vignette + caption */
+.veil { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%), linear-gradient(to top, rgba(0,0,0,.55), transparent 28%); }
+.hud { position: fixed; left: 4vw; right: 4vw; bottom: 4.2vh; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; transition: transform 3s ease, opacity 1.5s; }
+.names { font: italic 400 3vh/1 "Bodoni Moda", Georgia, serif; color: #e9cf8e; letter-spacing: .02em; text-shadow: 0 2px 14px rgba(0,0,0,.7); }
+.names small { display: block; margin-top: 1.1vh; font: 400 1.6vh/1 "Barlow Condensed", sans-serif; letter-spacing: .32em; text-transform: uppercase; color: rgba(239,230,212,.72); }
+.clock { text-align: right; text-shadow: 0 2px 14px rgba(0,0,0,.7); }
+.clock b { display: block; font: 400 6.2vh/1 "Barlow Condensed", sans-serif; letter-spacing: .04em; color: #f5ecd9; }
+.clock span { display: block; margin-top: .8vh; font-size: 1.7vh; letter-spacing: .3em; text-transform: uppercase; color: rgba(239,230,212,.72); }
+.hint { position: fixed; top: 5vh; left: 50%; transform: translateX(-50%); padding: 1.2vh 2.4vh; border: 1px solid rgba(233,207,142,.5); border-radius: 99px; font-size: 2vh; letter-spacing: .24em; text-transform: uppercase; color: #e9cf8e; background: rgba(0,0,0,.45); transition: opacity 1.2s; }
+.hint.off { opacity: 0; }
+
+/* first-time password screen (big, remote-friendly) */
+.gate { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 40%, #1c160f, #000 70%); cursor: auto; }
+.gate form { text-align: center; }
+.gate h1 { margin: 0 0 1vh; font: italic 400 9vh/1 "Bodoni Moda", Georgia, serif; color: #e9cf8e; }
+.gate p { margin: 0 0 4vh; font-size: 2.2vh; letter-spacing: .3em; text-transform: uppercase; color: rgba(239,230,212,.7); }
+.gate input, .gate button { font: 400 3.4vh/1 "Barlow Condensed", sans-serif; padding: 1.8vh 3vh; border-radius: 1.2vh; border: 2px solid #b8955a; background: #120e09; color: #f5ecd9; outline: none; }
+.gate input { width: 40vw; text-align: center; letter-spacing: .2em; }
+.gate input:focus, .gate button:focus { border-color: #f0d79a; box-shadow: 0 0 0 4px rgba(240,215,154,.25); }
+.gate button { margin-left: 1.5vh; background: #b8955a; color: #120e09; cursor: pointer; }
+.gate .err { min-height: 3vh; margin-top: 2.5vh; color: #f3a38a; font-size: 2.2vh; letter-spacing: .1em; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="slide" id="a"></div>
+<div class="slide" id="b"></div>
+<div class="veil"></div>
+<div class="hud" id="hud" hidden>
+  <div class="names">Nidhil &amp; Meenu<small id="since"></small></div>
+  <div class="clock"><b id="time"></b><span id="date"></span></div>
+</div>
+<div class="hint off" id="hint">Press OK for full screen</div>
+<video id="awake" muted playsinline loop hidden src="awake.mp4"></video>
+
+<div class="gate" id="gate" hidden>
+  <form id="form" autocomplete="off">
+    <h1>Nidhil &amp; Meenu</h1>
+    <p>Enter the password once</p>
+    <input id="pw" type="password" inputmode="text" aria-label="Password"><button type="submit">Start</button>
+    <div class="err" id="err"></div>
+  </form>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var HOLD = 9000, FADE = 2200;              // each photo stays ~9 s, crossfades over ~2 s
+  var $ = function (id) { return document.getElementById(id); };
+  var key = null, meta = null, list = [], seq = [], pos = 0, front = $("a"), back = $("b"), timer = 0, busy = false;
+  var urls = [];                              // blob URLs currently in use (kept small for TV memory)
+
+  function b64(s) { var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+  function derive(pw) {
+    return crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]).then(function (km) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(meta.salt), iterations: meta.iterations, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    });
+  }
+  function getFile(f, mode) { return fetch("locked/" + f, { cache: mode }).then(function (r) { if (!r.ok) throw new Error("missing"); return r.arrayBuffer(); }); }
+  function dec(buf) { var u = new Uint8Array(buf); return crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12) }, key, u.slice(12)); }
+  function open(f) { return getFile(f, "default").then(dec).catch(function () { return getFile(f, "reload").then(dec); }); }
+
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // landscape photos fill the screen; portraits go side by side in pairs
+  function buildSeq() {
+    var land = [], port = [];
+    shuffle(list.slice()).forEach(function (p) { (p.w >= p.h ? land : port).push(p); });
+    var slides = land.map(function (p) { return [p]; });
+    for (var i = 0; i < port.length; i += 2) slides.push(port.slice(i, i + 2));
+    shuffle(slides);
+    // avoid two of the same layout in a row where possible
+    for (var k = 1; k < slides.length - 1; k++) if (slides[k].length === slides[k - 1].length && slides[k + 1].length !== slides[k].length) { var t = slides[k]; slides[k] = slides[k + 1]; slides[k + 1] = t; }
+    return slides;
+  }
+
+  function loadImg(p) {
+    return open(p.f).then(function (buf) {
+      var u = URL.createObjectURL(new Blob([buf], { type: p.t })); urls.push(u);
+      var im = new Image(); im.alt = ""; im.draggable = false; im.src = u;
+      return (im.decode ? im.decode() : new Promise(function (r) { im.onload = r; })).then(function () { return im; }, function () { return im; });
+    });
+  }
+
+  function render(el, slide, imgs) {
+    el.innerHTML = ""; el.className = "slide";
+    var kind = slide.length === 2 ? "pair" : (slide[0].w >= slide[0].h ? "full" : "single");
+    el.classList.add(kind);
+    var bg = document.createElement("div"); bg.className = "bg"; bg.style.backgroundImage = "url(" + imgs[0].src + ")"; el.appendChild(bg);
+    var row = document.createElement("div"); row.className = "row"; el.appendChild(row);
+    imgs.forEach(function (im, i) {
+      var p = slide[i], box = document.createElement("div"); box.className = "pic";
+      if (kind !== "full") box.style.width = "calc(88vh * " + (p.w / p.h).toFixed(3) + ")";
+      var zin = Math.random() < 0.6;          // mostly slow push-in, sometimes a slow pull-out
+      im.style.setProperty("--s0", zin ? "1" : "1.09"); im.style.setProperty("--s1", zin ? "1.09" : "1");
+      im.style.setProperty("--ox", (30 + Math.random() * 40) + "%"); im.style.setProperty("--oy", (30 + Math.random() * 40) + "%");
+      im.style.setProperty("--dur", ((HOLD + FADE * 2) / 1000) + "s");
+      box.appendChild(im); row.appendChild(box);
+    });
+  }
+
+  function next(step) {
+    if (busy) return; busy = true; clearTimeout(timer);
+    if (step < 0) pos = (pos - 2 + seq.length) % seq.length;
+    if (pos >= seq.length) { seq = buildSeq(); pos = 0; }
+    var slide = seq[pos++], keep = urls.length;
+    Promise.all(slide.map(loadImg)).then(function (imgs) {
+      render(back, slide, imgs);
+      void back.offsetWidth; back.classList.add("zoom", "on"); front.classList.remove("on");
+      var old = front; front = back; back = old;
+      setTimeout(function () {                  // free the photos that just faded out
+        urls.splice(0, keep).forEach(function (u) { URL.revokeObjectURL(u); });
+        if (back !== front) back.innerHTML = "";
+      }, FADE + 200);
+      busy = false; timer = setTimeout(function () { next(1); }, HOLD + FADE);
+    }).catch(function () { busy = false; timer = setTimeout(function () { next(1); }, 1500); });
+  }
+
+  // clock, date, years together; the corner text drifts a little to protect the screen
+  function tick() {
+    var d = new Date();
+    $("time").textContent = d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+    $("date").textContent = d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+    var s = new Date(2021, 10, 29), y = d.getFullYear() - s.getFullYear() - ((d.getMonth() < 10 || (d.getMonth() === 10 && d.getDate() < 29)) ? 1 : 0);
+    $("since").textContent = "Together since 29 Nov 2021 · " + y + (y === 1 ? " year" : " years");
+  }
+  function drift() { $("hud").style.transform = "translate(" + Math.round(Math.random() * 30 - 15) + "px," + Math.round(Math.random() * 16 - 8) + "px)"; }
+
+  // keep the TV awake
+  var lock = null;
+  function stayAwake() {
+    if ("wakeLock" in navigator) navigator.wakeLock.request("screen").then(function (l) { lock = l; }, function () {});
+    var v = $("awake"); var p = v.play(); if (p && p.catch) p.catch(function () {});
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") stayAwake(); });
+
+  function goFull() {
+    var el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (rq && !(document.fullscreenElement || document.webkitFullscreenElement)) { try { var r = rq.call(el); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
+    stayAwake(); $("hint").classList.add("off");
+  }
+
+  function start() {
+    $("gate").hidden = true; $("hud").hidden = false;
+    tick(); setInterval(tick, 15000); drift(); setInterval(drift, 60000);
+    seq = buildSeq(); pos = 0; next(1); stayAwake();
+    $("hint").classList.remove("off"); setTimeout(function () { $("hint").classList.add("off"); }, 7000);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.keyCode === 39) next(1);
+      else if (e.key === "ArrowLeft" || e.keyCode === 37) next(-1);
+      else if (e.key === "Enter" || e.keyCode === 13 || e.key === " ") goFull();
+    });
+    document.addEventListener("click", goFull);
+    setTimeout(function () { location.reload(); }, 6 * 3600 * 1000);   // fresh start every 6 hours keeps old TV browsers smooth
+  }
+
+  function unlock(pw, remember) {
+    return derive(pw).then(function (k) {
+      key = k;
+      return getFile(meta.content, "no-store").then(dec).then(function (b) {
+        var c = JSON.parse(new TextDecoder().decode(b));
+        list = c.photos.map(function (x) { return x.photo; }).filter(Boolean);
+        if (remember) try { localStorage.setItem("tv-pw", pw); } catch (e) {}
+        start();
+      });
+    });
+  }
+
+  function askPassword(msg) {
+    $("gate").hidden = false; $("err").textContent = msg || ""; setTimeout(function () { $("pw").focus(); }, 50);
+  }
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault(); var pw = $("pw").value.trim(); if (!pw) return;
+    $("err").textContent = "Opening…";
+    unlock(pw, true).catch(function () { $("err").textContent = "That password didn't work. Try again."; $("pw").select(); });
+  });
+
+  if (!(window.crypto && crypto.subtle)) { askPassword("This browser can't open the photos. Try another browser on the TV."); return; }
+  fetch("locked/meta.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (m) {
+    meta = m;
+    var fromLink = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+    if (fromLink) history.replaceState(null, "", location.pathname);   // don't leave the password in the address bar
+    var saved = ""; try { saved = localStorage.getItem("tv-pw") || ""; } catch (e) {}
+    var pw = fromLink || saved;
+    if (!pw) return askPassword();
+    unlock(pw, true).catch(function () { try { localStorage.removeItem("tv-pw"); } catch (e) {} askPassword(fromLink ? "That password didn't work." : ""); });
+  }).catch(function () { askPassword("Couldn't reach the photos. Check the TV's internet."); });
+})();
+</script>
+</body>
+</html>
