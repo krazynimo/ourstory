@@ -87,13 +87,16 @@ body { font-family: "Barlow Condensed", system-ui, sans-serif; }
   function dec(buf) { var u = new Uint8Array(buf); return crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12) }, key, u.slice(12)); }
   function open(f) { return getFile(f, "default").then(dec).catch(function () { return getFile(f, "reload").then(dec); }); }
 
+  function wide(p) { return p.w / p.h >= 1.3 && p.w >= 1400; }   // only big landscape photos fill the screen
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   // landscape photos fill the screen; portraits go side by side in pairs
   function buildSeq() {
     var land = [], port = [];
-    shuffle(list.slice()).forEach(function (p) { (p.w >= p.h ? land : port).push(p); });
+    shuffle(list.slice()).forEach(function (p) { (wide(p) ? land : port).push(p); });
     var slides = land.map(function (p) { return [p]; });
-    for (var i = 0; i < port.length; i += 2) slides.push(port.slice(i, i + 2));
+    var tall = port.filter(function (p) { return p.h > p.w; }), small = port.filter(function (p) { return p.h <= p.w; });
+    for (var i = 0; i < tall.length; i += 2) slides.push(tall.slice(i, i + 2));
+    small.forEach(function (p) { slides.push([p]); });
     shuffle(slides);
     // avoid two of the same layout in a row where possible
     for (var k = 1; k < slides.length - 1; k++) if (slides[k].length === slides[k - 1].length && slides[k + 1].length !== slides[k].length) { var t = slides[k]; slides[k] = slides[k + 1]; slides[k + 1] = t; }
@@ -110,7 +113,7 @@ body { font-family: "Barlow Condensed", system-ui, sans-serif; }
 
   function render(el, slide, imgs) {
     el.innerHTML = ""; el.className = "slide";
-    var kind = slide.length === 2 ? "pair" : (slide[0].w >= slide[0].h ? "full" : "single");
+    var kind = slide.length === 2 ? "pair" : (wide(slide[0]) ? "full" : "single");
     el.classList.add(kind);
     var bg = document.createElement("div"); bg.className = "bg"; bg.style.backgroundImage = "url(" + imgs[0].src + ")"; el.appendChild(bg);
     var row = document.createElement("div"); row.className = "row"; el.appendChild(row);
